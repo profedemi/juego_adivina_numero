@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adivina el Número</title>
+    <style>
+        /* Estilos CSS para dar una apariencia agradable al juego */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f4f8; /* Color de fondo suave */
+            color: #333;
+            text-align: center;
+        }
+        .game-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 450px;
+            border: 2px solid #e0e0e0;
+        }
+        h1 {
+            color: #1a237e; /* Azul oscuro */
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        p {
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        .input-group {
+            margin: 25px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        #guessInput {
+            width: 80px;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1.2em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        #guessInput:focus {
+            border-color: #42a5f5; /* Azul claro al enfocar */
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background-color: #42a5f5; /* Azul claro */
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        button:hover {
+            background-color: #2196f3; /* Azul más oscuro al pasar el ratón */
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #message {
+            font-weight: bold;
+            min-height: 25px;
+            margin-top: 20px;
+        }
+        #attempts-display {
+            font-size: 1em;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        #restartButton {
+            display: none;
+            margin-top: 20px;
+            background-color: #66bb6a; /* Verde */
+        }
+        #restartButton:hover {
+            background-color: #43a047; /* Verde más oscuro */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>¡Adivina el Número! 🎲</h1>
+        <p>Estoy pensando en un número entre 1 y 100. Tienes 10 intentos para adivinarlo.</p>
+        
+        <div class="input-group">
+            <input type="number" id="guessInput" placeholder="Tu número">
+            <button id="checkButton">Comprobar</button>
+        </div>
+
+        <p id="message"></p>
+        <p id="attempts-display">Intentos restantes: <span id="attempts">10</span></p>
+        
+        <button id="restartButton">Volver a Jugar</button>
+    </div>
+
+    <script>
+        // --- Lógica del Juego en JavaScript ---
+
+        // Variables: Son "cajas" para guardar información.
+        // 'let' nos permite cambiar el valor más adelante.
+        let secretNumber = Math.floor(Math.random() * 100) + 1;
+        let attempts = 10;
+
+        // Constantes: Como las variables, pero su valor no puede cambiar.
+        // Son útiles para guardar elementos del HTML.
+        const guessInput = document.getElementById('guessInput');
+        const checkButton = document.getElementById('checkButton');
+        const messageDisplay = document.getElementById('message');
+        const attemptsDisplay = document.getElementById('attempts');
+        const restartButton = document.getElementById('restartButton');
+
+        // Escuchadores de eventos: Le dicen a los botones que "escuchen" por un clic.
+        // Cuando un clic ocurre, ejecutan una función.
+        checkButton.addEventListener('click', checkGuess);
+        restartButton.addEventListener('click', restartGame);
+
+        // Esta es la función principal que se ejecuta con cada intento.
+        function checkGuess() {
+            // Obtenemos el valor que el usuario escribió.
+            // 'parseInt' convierte el texto a un número entero.
+            const userGuess = parseInt(guessInput.value);
+
+            // Condicionales (if, else if, else):
+            // Permiten que el programa tome decisiones.
+            // Si la condición es verdadera, el código dentro de {} se ejecuta.
+            if (userGuess === secretNumber) {
+                // Si el usuario adivina el número, gana el juego.
+                messageDisplay.textContent = `¡Felicidades! Adivinaste el número ${secretNumber}. 🎉`;
+                messageDisplay.style.color = '#2e7d32'; // Verde
+                endGame();
+            } else if (attempts > 1) {
+                // Si aún le quedan intentos...
+                attempts--;
+                attemptsDisplay.textContent = attempts;
+                
+                // Anidamos otra condicional para dar la pista de "alto" o "bajo".
+                if (userGuess > secretNumber) {
+                    messageDisplay.textContent = 'Demasiado alto. ¡Intenta de nuevo!';
+                    messageDisplay.style.color = '#c62828'; // Rojo
+                } else {
+                    messageDisplay.textContent = 'Demasiado bajo. ¡Intenta de nuevo!';
+                    messageDisplay.style.color = '#c62828'; // Rojo
+                }
+            } else {
+                // Si no le quedan más intentos...
+                messageDisplay.textContent = `¡Lo siento, te quedaste sin intentos! El número era ${secretNumber}. 😞`;
+                messageDisplay.style.color = '#c62828'; // Rojo
+                endGame();
+            }
+        }
+
+        // Esta función se ejecuta cuando el juego termina (ganas o pierdes).
+        function endGame() {
+            guessInput.disabled = true;
+            checkButton.disabled = true;
+            restartButton.style.display = 'inline-block';
+        }
+
+        // Esta función reinicia el juego.
+        function restartGame() {
+            attempts = 10;
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            
+            // Reseteamos el estado visual
+            guessInput.value = '';
+            guessInput.disabled = false;
+            checkButton.disabled = false;
+            messageDisplay.textContent = '';
+            attemptsDisplay.textContent = attempts;
+            restartButton.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
